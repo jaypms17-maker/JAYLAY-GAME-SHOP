@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d1b">
+<title>JAYLAY GAME SHOP</title>
+<style>
+:root{--bg:#070d1b;--panel:#101c32;--blue:#35bfff;--muted:#9bb2cf;--line:#263b59}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#102b50 0,transparent 35%),var(--bg);color:#f5f8ff;font-family:system-ui,-apple-system,"Noto Sans Lao",sans-serif}
+header{padding:22px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#070d1bf2;backdrop-filter:blur(12px);z-index:2}
+.brand{font-weight:900;letter-spacing:.8px;font-size:20px}.brand span{color:var(--blue)}.tag{font-size:11px;color:var(--muted);letter-spacing:2px}
+main{max-width:1100px;margin:auto;padding:34px 18px 70px}.hero{padding:28px 0 32px}.eyebrow{color:var(--blue);font-weight:800;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(32px,6vw,56px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:600px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:20px}.card{background:linear-gradient(160deg,#142642,#0d1729);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px #0005}.card img{width:100%;height:250px;object-fit:cover;background:#101c32}.content{padding:18px}.content h2{margin:0 0 6px}.price{font-size:24px;color:var(--blue);font-weight:900}.muted{color:var(--muted);font-size:13px}.btn{border:0;border-radius:12px;background:linear-gradient(90deg,#168de0,#43c9ff);color:#04101e;font-weight:900;padding:13px 18px;font-size:15px;cursor:pointer;width:100%;margin-top:14px}.btn.secondary{background:#1a2b45;color:#e9f4ff;border:1px solid #355477}.panel{margin-top:30px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#0d192b}.contacts{display:flex;gap:12px;flex-wrap:wrap}.contacts a{color:#bdeaff;text-decoration:none;border:1px solid #31577b;border-radius:12px;padding:10px 14px}
+dialog{width:min(94vw,520px);border:1px solid #315477;border-radius:20px;background:#0d192b;color:#f5f8ff;padding:0;max-height:92vh;overflow:auto}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}.modal{padding:22px}.modal h2{margin-top:0}.modal img{display:block;width:min(100%,300px);margin:14px auto;background:#fff;border-radius:12px;padding:8px}.amount{font-size:26px;color:var(--blue);font-weight:900}.field{width:100%;padding:12px;border-radius:10px;border:1px solid #38516f;background:#081323;color:white;margin:6px 0 12px}.close{float:right;background:none;color:#fff;border:0;font-size:25px;cursor:pointer}.note{font-size:12px;color:#9bb2cf;line-height:1.6}footer{text-align:center;color:#7890ad;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">JAYLAY <span>GAME SHOP</span></div><div class="tag">GAME ACCOUNT MARKET</div></div><div class="tag">LAK · BCEL QR</div></header>
+<main>
+<section class="hero"><div class="eyebrow">LEVEL UP YOUR GAME</div><h1>ບັນຊີເກມຄຸນນະພາບ<br><span style="color:var(--blue)">ໃນລາຄາຄຸ້ມຄ່າ</span></h1><p>ເລືອກບັນຊີເກມທີ່ຕ້ອງການ ແລ້ວກົດຊື້ເພື່ອເບິ່ງ QR ຊຳລະເງິນ.</p></section>
+<section class="grid">
+<article class="card"><img src="assets/mobile-legends.jpg" alt="Mobile Legends account preview"><div class="content"><div class="muted">GAME ACCOUNT</div><h2>Mobile Legends ID</h2><div class="price">550,000 ກີບ</div><button class="btn" onclick="checkout('Mobile Legends ID',550000)">ຊື້ດຽວນີ້</button></div></article>
+<article class="card"><img src="assets/free-fire.webp" alt="Free Fire account preview"><div class="content"><div class="muted">GAME ACCOUNT</div><h2>Free Fire ID</h2><div class="price">750,000 ກີບ</div><button class="btn" onclick="checkout('Free Fire ID',750000)">ຊື້ດຽວນີ້</button></div></article>
+</section>
+<section class="panel"><h2>ວິທີຊື້</h2><p class="muted">1. ເລືອກສິນຄ້າ · 2. ສະແກນ BCEL QR ແລະປ້ອນຍອດຕາມລາຄາ · 3. ສົ່ງຫຼັກຖານໃຫ້ຮ້ານ · 4. ລໍຖ້າ Admin ກວດຢືນຢັນກ່ອນຮັບບັນຊີ.</p><div class="contacts"><a href="https://wa.me/8562056423823" target="_blank" rel="noopener">WhatsApp ຕິດຕໍ່ຮ້ານ</a><a href="https://www.facebook.com/share/1AKFCxDppQ/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook</a></div></section>
+<section class="panel"><h3>ໝາຍເຫດສຳຄັນ</h3><p class="note">ການຈ່າຍເງິນໃນເວັບນີ້ເປັນ QR ຄົງທີ່ ແລະກວດຢືນຢັນດ້ວຍມື. ຢ່າສົ່ງ PIN ຫຼື OTP. ກ່ອນນຳ QR ບັນຊີສ່ວນຕົວໄປຮັບເງິນການຄ້າ ກະລຸນາຢືນຢັນກັບ BCEL ກ່ອນ.</p></section>
+</main>
+<footer>© JAYLAY GAME SHOP · ກະລຸນາອ່ານລາຍລະອຽດກ່ອນຊື້</footer>
+<dialog id="pay"><div class="modal"><button class="close" onclick="document.getElementById('pay').close()">×</button><div class="eyebrow">CHECKOUT · BCEL LAO QR</div><h2 id="product">ສິນຄ້າ</h2><div class="amount" id="amount"></div><p class="note">ສະແກນ QR ດ້ວຍ BCEL One ແລ້ວປ້ອນຈຳນວນເງິນຕາມທີ່ສະແດງ.</p><img src="assets/bcel-lao-qr.png" alt="BCEL Lao QR"><label class="muted" for="buyer">ຊື່ / ຊື່ຕິດຕໍ່</label><input class="field" id="buyer" placeholder="ປ້ອນຊື່ຂອງເຈົ້າ"><label class="muted" for="gameid">ຂໍ້ມູນຕິດຕໍ່ ຫຼື Game ID ສຳລັບຈັດສົ່ງ</label><input class="field" id="gameid" placeholder="ປ້ອນຂໍ້ມູນ"><p class="note">ຫຼັງໂອນເງິນ ກົດປຸ່ມດ້ານລຸ່ມເພື່ອສົ່ງລາຍລະອຽດອໍເດີໄປ WhatsApp. ສົ່ງຮູບສະລິບໃນ WhatsApp ດ້ວຍ.</p><button class="btn" onclick="sendOrder()">ສົ່ງອໍເດີຫາ Admin ຜ່ານ WhatsApp</button><button class="btn secondary" onclick="document.getElementById('pay').close()">ປິດ</button></div></dialog>
+<script>
+let chosen={name:"",price:0}, order="";
+function checkout(name,price){chosen={name,price};order="JAY-"+Date.now().toString().slice(-8);document.getElementById("product").textContent=name+" · "+order;document.getElementById("amount").textContent=price.toLocaleString("en-US")+" LAK";document.getElementById("pay").showModal()}
+function sendOrder(){let buyer=document.getElementById("buyer").value.trim(),gid=document.getElementById("gameid").value.trim();if(!buyer||!gid){alert("ກະລຸນາປ້ອນຊື່ ແລະຂໍ້ມູນຕິດຕໍ່ / Game ID");return}let msg=`ອໍເດີ ${order}%0Aສິນຄ້າ: ${chosen.name}%0Aລາຄາ: ${chosen.price.toLocaleString("en-US")} LAK%0Aຊື່: ${encodeURIComponent(buyer)}%0Aຂໍ້ມູນ: ${encodeURIComponent(gid)}%0Aຂ້ອຍໄດ້ໂອນເງິນແລ້ວ. ຈະສົ່ງສະລິບໃຫ້ກວດ.`;window.open("https://wa.me/8562056423823?text="+msg,"_blank","noopener")}
+</script></body></html>

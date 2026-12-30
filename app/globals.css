@@ -1,0 +1,124 @@
+:root {
+  --bg: #070d1b;
+  --panel: #101c32;
+  --blue: #35bfff;
+  --muted: #9bb2cf;
+  --line: #263b59;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 80% 0, #102b50 0, transparent 35%), var(--bg);
+  color: #f5f8ff;
+  font-family: system-ui, -apple-system, var(--font-lao), 'Noto Sans Lao', sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 22px max(18px, calc((100% - 1100px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: #070d1bf2;
+  backdrop-filter: blur(12px);
+  z-index: 2;
+}
+
+.brand { font-weight: 900; letter-spacing: .8px; font-size: 20px; }
+.brand span { color: var(--blue); }
+.tag { font-size: 11px; color: var(--muted); letter-spacing: 2px; }
+
+main { max-width: 1100px; margin: auto; padding: 34px 18px 70px; }
+
+.hero { padding: 28px 0 32px; }
+.eyebrow { color: var(--blue); font-weight: 800; letter-spacing: 2px; font-size: 12px; }
+.hero h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.08; margin: 10px 0; }
+.hero h1 .accent { color: var(--blue); }
+.hero p { color: var(--muted); max-width: 600px; line-height: 1.6; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 20px; }
+
+.card {
+  background: linear-gradient(160deg, #142642, #0d1729);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px #0005;
+}
+.card-media { position: relative; width: 100%; height: 250px; background: #101c32; }
+.card-media img { object-fit: cover; }
+.content { padding: 18px; }
+.content h2 { margin: 0 0 6px; }
+.price { font-size: 24px; color: var(--blue); font-weight: 900; }
+.muted { color: var(--muted); font-size: 13px; }
+
+.btn {
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #168de0, #43c9ff);
+  color: #04101e;
+  font-weight: 900;
+  padding: 13px 18px;
+  font-size: 15px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 14px;
+  font-family: inherit;
+}
+.btn:focus-visible, .close:focus-visible, .contacts a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.btn.secondary { background: #1a2b45; color: #e9f4ff; border: 1px solid #355477; }
+
+.panel { margin-top: 30px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: #0d192b; }
+.panel h2, .panel h3 { margin-top: 0; }
+.panel .muted { line-height: 1.6; }
+.contacts { display: flex; gap: 12px; flex-wrap: wrap; }
+.contacts a { color: #bdeaff; text-decoration: none; border: 1px solid #31577b; border-radius: 12px; padding: 10px 14px; }
+
+dialog {
+  width: min(94vw, 520px);
+  border: 1px solid #315477;
+  border-radius: 20px;
+  background: #0d192b;
+  color: #f5f8ff;
+  padding: 0;
+  max-height: 92vh;
+  overflow: auto;
+}
+dialog::backdrop { background: #000b; backdrop-filter: blur(5px); }
+.modal { padding: 22px; }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.modal h2 { margin: 6px 0 0; }
+.qr { display: block; width: min(100%, 300px); height: auto; margin: 14px auto; background: #fff; border-radius: 12px; padding: 8px; }
+.amount { font-size: 26px; color: var(--blue); font-weight: 900; margin-top: 8px; }
+.field {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #38516f;
+  background: #081323;
+  color: #f5f8ff;
+  margin: 6px 0 12px;
+  font-size: 16px;
+  font-family: inherit;
+}
+.close { background: none; color: #f5f8ff; border: 0; font-size: 25px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.error { font-size: 13px; color: #ffb4b4; margin: 0 0 4px; }
+
+footer { text-align: center; color: #7890ad; padding: 25px; font-size: 12px; }
+
+@media (max-width: 380px) {
+  header { padding: 16px 14px; }
+  .brand { font-size: 17px; }
+  .tag { font-size: 10px; letter-spacing: 1.5px; }
+  main { padding: 20px 14px 50px; }
+  .modal { padding: 18px; }
+}

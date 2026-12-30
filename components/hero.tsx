@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useT } from '@/components/language-provider'
 
 export function Hero() {
@@ -13,6 +14,9 @@ export function Hero() {
         <span className="accent">{t('hero.title2')}</span>
       </h1>
       <p>{t('hero.sub')}</p>
+      <Link className="btn linkblock hero-cta" href="/shop">
+        {t('shop.now')}
+      </Link>
     </section>
   )
 }

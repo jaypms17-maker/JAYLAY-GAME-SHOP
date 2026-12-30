@@ -22,7 +22,7 @@ export function HeaderNav({ signedIn, isAdmin }: { signedIn: boolean; isAdmin: b
         JAYLAY <span>GAME SHOP</span>
       </Link>
       <nav className="nav" aria-label="Main">
-        <Link href="/">{t('nav.shop')}</Link>
+        <Link href="/shop">{t('nav.shop')}</Link>
         {signedIn && <Link href="/orders">{t('nav.orders')}</Link>}
         {signedIn && <Link href="/sell">{t('nav.sell')}</Link>}
         {isAdmin && <Link href="/admin">{t('nav.admin')}</Link>}

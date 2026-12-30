@@ -20,6 +20,8 @@ export type Product = {
   active: boolean
 }
 
+export type CartLine = { product: Product; qty: number }
+
 export type OrderStatus =
   | 'pending_payment'
   | 'payment_submitted'

@@ -153,3 +153,36 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--muted); font-weight: 700; }
 textarea.field { resize: vertical; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.hero-cta { display: inline-block; width: auto; margin-top: 18px; padding: 13px 28px; }
+
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.toolbar .search { flex: 1; min-width: 200px; margin: 0; }
+.toolbar .cart-btn { width: auto; margin: 0; }
+.drawer { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(100vw, 420px); border-radius: 0; border-width: 0 0 0 1px; }
+.drawer-inner { display: flex; flex-direction: column; min-height: 100dvh; padding: 20px; }
+.drawer .modal-head h2 { margin: 0; }
+.cart-lines { flex: 1; padding: 8px 0; }
+.cart-line { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cart-thumb { position: relative; width: 64px; height: 64px; flex: none; border-radius: 10px; overflow: hidden; background: #101c32; }
+.cart-thumb img { object-fit: cover; }
+.cart-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.qty { display: flex; align-items: center; gap: 10px; }
+.qty button:not(.remove) { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: #101c32; color: inherit; font-size: 18px; cursor: pointer; }
+.qty button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.remove { margin-left: auto; font-size: 13px; }
+.cart-foot { border-top: 1px solid var(--line); padding-top: 14px; position: sticky; bottom: 0; background: inherit; }
+
+body:has(.shop-theme) { background: #050505; }
+body:has(.shop-theme) header { background: #050505f2; border-color: #1f3320; }
+body:has(.shop-theme) .brand span, body:has(.shop-theme) .nav a, body:has(.shop-theme) .linkbtn { color: #39ff14; }
+.shop-theme { --blue: #39ff14; --muted: #9aa89a; --line: #1f3320; }
+.shop-theme .card { background: linear-gradient(160deg, #101510, #070907); }
+.shop-theme .btn { background: linear-gradient(90deg, #22d10b, #39ff14); color: #031003; }
+.shop-theme .btn.secondary { background: #101510; color: #e8ffe4; border-color: #2c5a26; }
+.shop-theme dialog { background: #0a0d0a; border-color: #2c5a26; }
+.shop-theme .field { background: #050805; border-color: #2c5a26; }
+.shop-theme .tab { background: #0d110d; color: #d6ecd2; }
+.shop-theme .tab.active { background: #39ff14; color: #031003; border-color: #39ff14; }
+.shop-theme .qty button:not(.remove), .shop-theme .cart-thumb { background: #101510; }

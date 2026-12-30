@@ -36,7 +36,11 @@ export function ProductShop({ products, signedIn }: { products: Product[]; signe
           <ProductCard key={product.id} product={product} priority={index === 0} onBuy={setSelected} />
         ))}
       </section>
-      <CheckoutDialog product={selected} signedIn={signedIn} onClose={() => setSelected(null)} />
+      <CheckoutDialog
+        items={selected ? [{ product: selected, qty: 1 }] : null}
+        signedIn={signedIn}
+        onClose={() => setSelected(null)}
+      />
     </>
   )
 }

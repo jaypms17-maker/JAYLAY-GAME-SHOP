@@ -5,22 +5,24 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/components/language-provider'
 import { localName } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase/client'
-import { SHOP, fileExt, formatLak, validImage, type Order, type Product } from '@/lib/shop'
+import { SHOP, fileExt, formatLak, validImage, type CartLine, type Order } from '@/lib/shop'
 
 export function CheckoutDialog({
-  product,
+  items,
   signedIn,
   onClose,
+  onOrdersCreated,
 }: {
-  product: Product | null
+  items: CartLine[] | null
   signedIn: boolean
   onClose: () => void
+  onOrdersCreated?: () => void
 }) {
   const { t, lang } = useT()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [gameUid, setGameUid] = useState('')
   const [contact, setContact] = useState('')
-  const [order, setOrder] = useState<Order | null>(null)
+  const [orders, setOrders] = useState<Order[]>([])
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,34 +32,53 @@ export function CheckoutDialog({
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
-    if (product && !dialog.open) {
+    if (items && !dialog.open) {
       setError('')
-      setOrder(null)
+      setOrders([])
       setDone(false)
       setFile(null)
       dialog.showModal()
-    } else if (!product && dialog.open) {
+    } else if (!items && dialog.open) {
       dialog.close()
     }
-  }, [product])
+  }, [items])
 
-  async function createOrder() {
-    if (!product) return
+  const lines = items ?? []
+  const needsUid = lines.some((l) => l.product.category === 'topup')
+  const expected = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0)
+  const total = orders.length ? orders.reduce((sum, o) => sum + Number(o.price), 0) : expected
+  const title =
+    lines.length === 1
+      ? `${localName(lines[0].product, lang)}${lines[0].qty > 1 ? ` x${lines[0].qty}` : ''}`
+      : t('shop.cart')
+
+  async function createOrders() {
     if (!contact.trim()) return setError(t('co.contact'))
     setBusy(true)
     setError('')
-    const { data, error: err } = await createClient().rpc('create_order', {
-      p_product_id: product.id,
-      p_game_uid: product.category === 'topup' ? gameUid : '',
-      p_contact: contact,
-    })
+    const supabase = createClient()
+    const created = [...orders]
+    for (const line of lines.slice(created.length)) {
+      const { data, error: err } = await supabase.rpc('create_order_qty', {
+        p_product_id: line.product.id,
+        p_qty: line.qty,
+        p_game_uid: line.product.category === 'topup' ? gameUid : '',
+        p_contact: contact,
+      })
+      if (err || !data) {
+        setOrders(created)
+        setBusy(false)
+        return setError(t('common.error'))
+      }
+      created.push(data as Order)
+    }
+    setOrders(created)
     setBusy(false)
-    if (err || !data) return setError(t('common.error'))
-    setOrder(data as Order)
+    onOrdersCreated?.()
   }
 
   async function submitSlip() {
-    if (!order) return
+    if (!orders.length) return
     if (!validImage(file)) return setError(t('co.chooseFile'))
     setBusy(true)
     setError('')
@@ -69,34 +90,37 @@ export function CheckoutDialog({
       setBusy(false)
       return setError(t('co.loginFirst'))
     }
-    const path = `${user.id}/${order.id}-${Date.now()}.${fileExt(file)}`
+    const path = `${user.id}/${orders[0].id}-${Date.now()}.${fileExt(file)}`
     const up = await supabase.storage.from('uploads').upload(path, file, { contentType: file.type })
     if (up.error) {
       setBusy(false)
       return setError(t('common.error'))
     }
-    const { error: err } = await supabase.rpc('attach_slip', { p_order_id: order.id, p_path: path })
+    for (const order of orders) {
+      const { error: err } = await supabase.rpc('attach_slip', { p_order_id: order.id, p_path: path })
+      if (err) {
+        setBusy(false)
+        return setError(t('common.error'))
+      }
+    }
     setBusy(false)
-    if (err) return setError(t('common.error'))
     setDone(true)
   }
 
-  const name = product ? localName(product, lang) : ''
-
   return (
     <dialog ref={dialogRef} onClose={onClose} aria-labelledby="checkout-title">
-      {product && (
+      {items && (
         <div className="modal">
           <div className="modal-head">
             <div>
               <div className="eyebrow">{t('co.title')} · BCEL LAO QR</div>
-              <h2 id="checkout-title">{name}</h2>
+              <h2 id="checkout-title">{title}</h2>
             </div>
             <button type="button" className="close" aria-label={t('co.close')} onClick={onClose}>
               ×
             </button>
           </div>
-          <div className="amount">{formatLak(product.price)} LAK</div>
+          <div className="amount">{formatLak(total)} LAK</div>
 
           {!signedIn ? (
             <>
@@ -115,9 +139,9 @@ export function CheckoutDialog({
                 {t('co.viewOrders')}
               </Link>
             </>
-          ) : !order ? (
+          ) : orders.length < lines.length ? (
             <>
-              {product.category === 'topup' && (
+              {needsUid && (
                 <>
                   <label className="muted" htmlFor="gameuid">
                     {t('co.uid')}
@@ -146,14 +170,14 @@ export function CheckoutDialog({
                   {error}
                 </p>
               )}
-              <button type="button" className="btn" disabled={busy} onClick={createOrder}>
+              <button type="button" className="btn" disabled={busy} onClick={createOrders}>
                 {busy ? t('common.loading') : t('co.create')}
               </button>
             </>
           ) : (
             <>
               <p className="muted">
-                {t('co.order')}: <strong>{order.code}</strong>
+                {t('co.order')}: <strong>{orders.map((o) => o.code).join(', ')}</strong>
               </p>
               <p className="note">{t('co.scan')}</p>
               {qrFailed ? (

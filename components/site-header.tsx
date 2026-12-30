@@ -1,11 +1,13 @@
+import Link from 'next/link'
+
 export function SiteHeader() {
   return (
     <header>
       <div>
-        <div className="brand">
+        <Link href="/" className="brand">
           JAYLAY <span>GAME SHOP</span>
-        </div>
-        <div className="tag">GAME ACCOUNT MARKET</div>
+        </Link>
+        <div className="tag">TOP-UP · GAME ACCOUNTS</div>
       </div>
       <div className="tag">LAK · BCEL QR</div>
     </header>

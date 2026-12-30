@@ -7,54 +7,75 @@ export const SHOP = {
 
 export type Product = {
   id: string
-  name: string
-  category: string
+  category: 'topup' | 'account'
+  game: string
+  name_lo: string
+  name_th: string
+  name_en: string
+  description_lo: string | null
+  description_th: string | null
+  description_en: string | null
   price: number
-  image: string
-  imageAlt: string
+  image_url: string | null
+  active: boolean
 }
 
-export const PRODUCTS: Product[] = [
-  {
-    id: 'mobile-legends-id',
-    name: 'Mobile Legends ID',
-    category: 'GAME ACCOUNT',
-    price: 550000,
-    image: '/images/mobile-legends.jpg',
-    imageAlt: 'Mobile Legends account preview',
-  },
-  {
-    id: 'free-fire-id',
-    name: 'Free Fire ID',
-    category: 'GAME ACCOUNT',
-    price: 750000,
-    image: '/images/free-fire.webp',
-    imageAlt: 'Free Fire account preview',
-  },
-]
+export type OrderStatus =
+  | 'pending_payment'
+  | 'payment_submitted'
+  | 'paid'
+  | 'delivered'
+  | 'rejected'
+  | 'cancelled'
+
+export type Order = {
+  id: string
+  code: string
+  user_id: string
+  product_name: string
+  price: number
+  game_uid: string | null
+  contact: string
+  status: OrderStatus
+  slip_path: string | null
+  admin_note: string | null
+  created_at: string
+}
+
+export type Profile = {
+  id: string
+  email: string | null
+  full_name: string | null
+  phone: string | null
+  role: 'customer' | 'admin'
+  created_at: string
+}
+
+export type SellRequest = {
+  id: string
+  user_id: string
+  game: string
+  title: string
+  description: string | null
+  asking_price: number
+  contact: string
+  image_path: string | null
+  status: 'pending' | 'approved' | 'rejected'
+  admin_note: string | null
+  created_at: string
+}
 
 export function formatLak(amount: number) {
-  return amount.toLocaleString('en-US')
+  return Number(amount).toLocaleString('en-US')
 }
 
-export function createOrderCode() {
-  return 'JAY-' + Date.now().toString().slice(-8)
+export const SLIP_MAX_BYTES = 5 * 1024 * 1024
+export const SLIP_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+export function validImage(file: File | null | undefined): file is File {
+  return !!file && SLIP_TYPES.includes(file.type) && file.size <= SLIP_MAX_BYTES
 }
 
-export function buildWhatsAppOrderUrl(order: {
-  code: string
-  productName: string
-  price: number
-  buyer: string
-  contact: string
-}) {
-  const message = [
-    `ອໍເດີ ${order.code}`,
-    `ສິນຄ້າ: ${order.productName}`,
-    `ລາຄາ: ${formatLak(order.price)} LAK`,
-    `ຊື່: ${order.buyer}`,
-    `ຂໍ້ມູນ: ${order.contact}`,
-    'ຂ້ອຍໄດ້ໂອນເງິນແລ້ວ. ຈະສົ່ງສະລິບໃຫ້ກວດ.',
-  ].join('\n')
-  return `https://wa.me/${SHOP.whatsappNumber}?text=${encodeURIComponent(message)}`
+export function fileExt(file: File) {
+  return file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
 }

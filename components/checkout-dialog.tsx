@@ -1,117 +1,198 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { SHOP, buildWhatsAppOrderUrl, formatLak, type Product } from '@/lib/shop'
+import { useT } from '@/components/language-provider'
+import { localName } from '@/lib/i18n'
+import { createClient } from '@/lib/supabase/client'
+import { SHOP, fileExt, formatLak, validImage, type Order, type Product } from '@/lib/shop'
 
 export function CheckoutDialog({
-  selection,
+  product,
+  signedIn,
   onClose,
 }: {
-  selection: { product: Product; orderCode: string } | null
+  product: Product | null
+  signedIn: boolean
   onClose: () => void
 }) {
+  const { t, lang } = useT()
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [buyer, setBuyer] = useState('')
+  const [gameUid, setGameUid] = useState('')
   const [contact, setContact] = useState('')
+  const [order, setOrder] = useState<Order | null>(null)
+  const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
   const [qrFailed, setQrFailed] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
-    if (selection && !dialog.open) {
+    if (product && !dialog.open) {
       setError('')
+      setOrder(null)
+      setDone(false)
+      setFile(null)
       dialog.showModal()
-    } else if (!selection && dialog.open) {
+    } else if (!product && dialog.open) {
       dialog.close()
     }
-  }, [selection])
+  }, [product])
 
-  function sendOrder() {
-    if (!selection) return
-    const trimmedBuyer = buyer.trim()
-    const trimmedContact = contact.trim()
-    if (!trimmedBuyer || !trimmedContact) {
-      setError('ກະລຸນາປ້ອນຊື່ ແລະຂໍ້ມູນຕິດຕໍ່ / Game ID')
-      return
-    }
+  async function createOrder() {
+    if (!product) return
+    if (!contact.trim()) return setError(t('co.contact'))
+    setBusy(true)
     setError('')
-    const url = buildWhatsAppOrderUrl({
-      code: selection.orderCode,
-      productName: selection.product.name,
-      price: selection.product.price,
-      buyer: trimmedBuyer,
-      contact: trimmedContact,
+    const { data, error: err } = await createClient().rpc('create_order', {
+      p_product_id: product.id,
+      p_game_uid: product.category === 'topup' ? gameUid : '',
+      p_contact: contact,
     })
-    window.open(url, '_blank', 'noopener,noreferrer')
+    setBusy(false)
+    if (err || !data) return setError(t('common.error'))
+    setOrder(data as Order)
   }
+
+  async function submitSlip() {
+    if (!order) return
+    if (!validImage(file)) return setError(t('co.chooseFile'))
+    setBusy(true)
+    setError('')
+    const supabase = createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) {
+      setBusy(false)
+      return setError(t('co.loginFirst'))
+    }
+    const path = `${user.id}/${order.id}-${Date.now()}.${fileExt(file)}`
+    const up = await supabase.storage.from('uploads').upload(path, file, { contentType: file.type })
+    if (up.error) {
+      setBusy(false)
+      return setError(t('common.error'))
+    }
+    const { error: err } = await supabase.rpc('attach_slip', { p_order_id: order.id, p_path: path })
+    setBusy(false)
+    if (err) return setError(t('common.error'))
+    setDone(true)
+  }
+
+  const name = product ? localName(product, lang) : ''
 
   return (
     <dialog ref={dialogRef} onClose={onClose} aria-labelledby="checkout-title">
-      {selection && (
+      {product && (
         <div className="modal">
           <div className="modal-head">
             <div>
-              <div className="eyebrow">CHECKOUT · BCEL LAO QR</div>
-              <h2 id="checkout-title">
-                {selection.product.name} · {selection.orderCode}
-              </h2>
+              <div className="eyebrow">{t('co.title')} · BCEL LAO QR</div>
+              <h2 id="checkout-title">{name}</h2>
             </div>
-            <button type="button" className="close" aria-label="ປິດ" onClick={onClose}>
+            <button type="button" className="close" aria-label={t('co.close')} onClick={onClose}>
               ×
             </button>
           </div>
-          <div className="amount">{formatLak(selection.product.price)} LAK</div>
-          <p className="note">ສະແກນ QR ດ້ວຍ BCEL One ແລ້ວປ້ອນຈຳນວນເງິນຕາມທີ່ສະແດງ.</p>
-          {qrFailed ? (
-            <p className="note">ບໍ່ພົບຮູບ QR: ກະລຸນາຕິດຕໍ່ຮ້ານຜ່ານ WhatsApp.</p>
+          <div className="amount">{formatLak(product.price)} LAK</div>
+
+          {!signedIn ? (
+            <>
+              <p className="note">{t('co.loginFirst')}</p>
+              <Link className="btn linkblock" href="/auth/login">
+                {t('nav.login')}
+              </Link>
+              <Link className="btn secondary linkblock" href="/auth/sign-up">
+                {t('nav.register')}
+              </Link>
+            </>
+          ) : done ? (
+            <>
+              <p className="note">{t('co.done')}</p>
+              <Link className="btn linkblock" href="/orders">
+                {t('co.viewOrders')}
+              </Link>
+            </>
+          ) : !order ? (
+            <>
+              {product.category === 'topup' && (
+                <>
+                  <label className="muted" htmlFor="gameuid">
+                    {t('co.uid')}
+                  </label>
+                  <input
+                    className="field"
+                    id="gameuid"
+                    value={gameUid}
+                    maxLength={100}
+                    onChange={(e) => setGameUid(e.target.value)}
+                  />
+                </>
+              )}
+              <label className="muted" htmlFor="contact">
+                {t('co.contact')}
+              </label>
+              <input
+                className="field"
+                id="contact"
+                value={contact}
+                maxLength={200}
+                onChange={(e) => setContact(e.target.value)}
+              />
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button type="button" className="btn" disabled={busy} onClick={createOrder}>
+                {busy ? t('common.loading') : t('co.create')}
+              </button>
+            </>
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- QR must render at exact pixels without optimizer recompression
-            <img
-              className="qr"
-              src={SHOP.paymentQrImage}
-              alt="BCEL Lao QR ສຳລັບຊຳລະເງິນ"
-              width={709}
-              height={1536}
-              decoding="async"
-              onError={() => setQrFailed(true)}
-            />
+            <>
+              <p className="muted">
+                {t('co.order')}: <strong>{order.code}</strong>
+              </p>
+              <p className="note">{t('co.scan')}</p>
+              {qrFailed ? (
+                <p className="note">{t('co.qrMissing')}</p>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- QR must render at exact pixels without optimizer recompression
+                <img
+                  className="qr"
+                  src={SHOP.paymentQrImage}
+                  alt="BCEL Lao QR"
+                  width={709}
+                  height={1536}
+                  decoding="async"
+                  onError={() => setQrFailed(true)}
+                />
+              )}
+              <label className="muted" htmlFor="slip">
+                {t('co.slip')}
+              </label>
+              <input
+                className="field"
+                id="slip"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button type="button" className="btn" disabled={busy} onClick={submitSlip}>
+                {busy ? t('common.loading') : t('co.submitSlip')}
+              </button>
+              <Link className="btn secondary linkblock" href="/orders">
+                {t('co.later')}
+              </Link>
+            </>
           )}
-          <label className="muted" htmlFor="buyer">
-            ຊື່ / ຊື່ຕິດຕໍ່
-          </label>
-          <input
-            className="field"
-            id="buyer"
-            autoComplete="name"
-            placeholder="ປ້ອນຊື່ຂອງເຈົ້າ"
-            value={buyer}
-            onChange={(e) => setBuyer(e.target.value)}
-          />
-          <label className="muted" htmlFor="gameid">
-            ຂໍ້ມູນຕິດຕໍ່ ຫຼື Game ID ສຳລັບຈັດສົ່ງ
-          </label>
-          <input
-            className="field"
-            id="gameid"
-            placeholder="ປ້ອນຂໍ້ມູນ"
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-          />
-          <p className="note">
-            ຫຼັງໂອນເງິນ ກົດປຸ່ມດ້ານລຸ່ມເພື່ອສົ່ງລາຍລະອຽດອໍເດີໄປ WhatsApp. ສົ່ງຮູບສະລິບໃນ WhatsApp ດ້ວຍ.
-          </p>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="button" className="btn" onClick={sendOrder}>
-            ສົ່ງອໍເດີຫາ Admin ຜ່ານ WhatsApp
-          </button>
-          <button type="button" className="btn secondary" onClick={onClose}>
-            ປິດ
-          </button>
         </div>
       )}
     </dialog>

@@ -1,19 +1,25 @@
-import { SiteHeader } from '@/components/site-header'
 import { Hero } from '@/components/hero'
 import { ProductShop } from '@/components/product-shop'
 import { HowToBuy } from '@/components/how-to-buy'
-import { PRODUCTS } from '@/lib/shop'
+import { SiteFooter } from '@/components/site-footer'
+import { createClient } from '@/lib/supabase/server'
+import type { Product } from '@/lib/shop'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const supabase = await createClient()
+  const [{ data: products }, { data: auth }] = await Promise.all([
+    supabase.from('products').select('*').eq('active', true).order('created_at'),
+    supabase.auth.getUser(),
+  ])
+
   return (
     <>
-      <SiteHeader />
       <main>
         <Hero />
-        <ProductShop products={PRODUCTS} />
+        <ProductShop products={(products ?? []) as Product[]} signedIn={!!auth.user} />
         <HowToBuy />
       </main>
-      <footer>© JAYLAY GAME SHOP · ກະລຸນາອ່ານລາຍລະອຽດກ່ອນຊື້</footer>
+      <SiteFooter />
     </>
   )
 }

@@ -3,26 +3,40 @@
 import { useState } from 'react'
 import { ProductCard } from '@/components/product-card'
 import { CheckoutDialog } from '@/components/checkout-dialog'
-import { createOrderCode, type Product } from '@/lib/shop'
+import { useT } from '@/components/language-provider'
+import type { Product } from '@/lib/shop'
 
-type Selection = { product: Product; orderCode: string }
+type Filter = 'all' | 'topup' | 'account'
 
-export function ProductShop({ products }: { products: Product[] }) {
-  const [selection, setSelection] = useState<Selection | null>(null)
+export function ProductShop({ products, signedIn }: { products: Product[]; signedIn: boolean }) {
+  const { t } = useT()
+  const [selected, setSelected] = useState<Product | null>(null)
+  const [filter, setFilter] = useState<Filter>('all')
+  const visible = filter === 'all' ? products : products.filter((p) => p.category === filter)
 
   return (
     <>
-      <section className="grid" aria-label="ສິນຄ້າ">
-        {products.map((product, index) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            priority={index === 0}
-            onBuy={(p) => setSelection({ product: p, orderCode: createOrderCode() })}
-          />
+      <div className="tabs" role="tablist">
+        {(['all', 'topup', 'account'] as const).map((f) => (
+          <button
+            key={f}
+            type="button"
+            role="tab"
+            aria-selected={filter === f}
+            className={filter === f ? 'tab active' : 'tab'}
+            onClick={() => setFilter(f)}
+          >
+            {t(`shop.${f}`)}
+          </button>
+        ))}
+      </div>
+      {visible.length === 0 && <p className="muted">{t('shop.empty')}</p>}
+      <section className="grid" aria-label="Products">
+        {visible.map((product, index) => (
+          <ProductCard key={product.id} product={product} priority={index === 0} onBuy={setSelected} />
         ))}
       </section>
-      <CheckoutDialog selection={selection} onClose={() => setSelection(null)} />
+      <CheckoutDialog product={selected} signedIn={signedIn} onClose={() => setSelected(null)} />
     </>
   )
 }

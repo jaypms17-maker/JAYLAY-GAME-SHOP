@@ -1,13 +1,18 @@
+'use client'
+
+import { useT } from '@/components/language-provider'
+
 export function Hero() {
+  const { t } = useT()
   return (
     <section className="hero">
       <div className="eyebrow">LEVEL UP YOUR GAME</div>
       <h1>
-        ບັນຊີເກມຄຸນນະພາບ
+        {t('hero.title1')}
         <br />
-        <span className="accent">ໃນລາຄາຄຸ້ມຄ່າ</span>
+        <span className="accent">{t('hero.title2')}</span>
       </h1>
-      <p>ເລືອກບັນຊີເກມທີ່ຕ້ອງການ ແລ້ວກົດຊື້ເພື່ອເບິ່ງ QR ຊຳລະເງິນ.</p>
+      <p>{t('hero.sub')}</p>
     </section>
   )
 }

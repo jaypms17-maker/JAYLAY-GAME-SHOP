@@ -34,7 +34,6 @@ export async function getActivePackages(catalog: Catalog): Promise<PackagesResul
       .from('game_packages')
       .select('id, game, category, name, amount, bonus_amount, price_lak, badge')
       .eq('is_active', true)
-      .eq('category', catalog.category)
 
     if (catalog.game) query = query.eq('game', catalog.game)
 

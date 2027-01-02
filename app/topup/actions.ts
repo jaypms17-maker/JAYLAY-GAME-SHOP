@@ -1,6 +1,6 @@
 'use server'
 
-import { createPublicClient } from '@/lib/supabase/server'
+import { createClient, createPublicClient } from '@/lib/supabase/server'
 import { GAMES, isGameKey, type GameKey } from '@/lib/games'
 import {
   hasErrors,
@@ -69,7 +69,9 @@ export async function createTopupOrder(_prev: TopupState, formData: FormData): P
 
     const serverId = GAMES[pkg.game].requiresServerId ? input.serverId : null
 
-    const { data, error } = await supabase
+    // Session-bound client so the RPC can record auth.uid() for signed-in customers.
+    const sessionClient = await createClient()
+    const { data, error } = await sessionClient
       .rpc('create_topup_order', {
         p_package_id: input.packageId,
         p_player_id: input.playerId,

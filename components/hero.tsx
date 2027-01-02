@@ -3,11 +3,11 @@ export function Hero() {
     <section className="hero">
       <div className="eyebrow">LEVEL UP YOUR GAME</div>
       <h1>
-        ບັນຊີເກມຄຸນນະພາບ
+        ເຕີມເກມໄວ ແລະບັນຊີເກມ
         <br />
         <span className="accent">ໃນລາຄາຄຸ້ມຄ່າ</span>
       </h1>
-      <p>ເລືອກບັນຊີເກມທີ່ຕ້ອງການ ແລ້ວກົດຊື້ເພື່ອເບິ່ງ QR ຊຳລະເງິນ.</p>
+      <p>ເຕີມ Diamonds, UC ແລະ Game Pass ເປັນເງິນກີບ ຫຼືເລືອກຊື້ບັນຊີເກມ — ຊຳລະງ່າຍຜ່ານ BCEL Lao QR.</p>
     </section>
   )
 }

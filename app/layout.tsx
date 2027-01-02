@@ -11,7 +11,8 @@ const notoSansLao = Noto_Sans_Lao({
 
 export const metadata: Metadata = {
   title: 'JAYLAY GAME SHOP',
-  description: 'ບັນຊີເກມຄຸນນະພາບ ໃນລາຄາຄຸ້ມຄ່າ - Mobile Legends, Free Fire. ຊຳລະຜ່ານ BCEL Lao QR.',
+  description:
+    'ເຕີມເກມ Mobile Legends Diamonds, Free Fire Diamonds, PUBG Mobile UC ແລະ Game Pass ເປັນເງິນກີບ (LAK) ພ້ອມບັນຊີເກມຄຸນນະພາບ. ຊຳລະຜ່ານ BCEL Lao QR.',
 }
 
 export const viewport: Viewport = {

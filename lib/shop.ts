@@ -37,6 +37,28 @@ export function formatLak(amount: number) {
   return amount.toLocaleString('en-US')
 }
 
+export function buildTopupWhatsAppUrl(order: {
+  code: string
+  gameName: string
+  packageName: string
+  priceLak: number
+  playerId: string
+  serverId: string | null
+  contact: string
+}) {
+  const account = order.serverId ? `${order.playerId} (${order.serverId})` : order.playerId
+  const message = [
+    `ອໍເດີເຕີມເກມ ${order.code}`,
+    `ເກມ: ${order.gameName}`,
+    `ແພັກເກັດ: ${order.packageName}`,
+    `Player ID: ${account}`,
+    `ຍອດຊຳລະ: ${formatLak(order.priceLak)} LAK`,
+    `ເບີຕິດຕໍ່: ${order.contact}`,
+    'ຂ້ອຍໄດ້ໂອນເງິນແລ້ວ. ຈະສົ່ງສະລິບໃຫ້ກວດ.',
+  ].join('\n')
+  return `https://wa.me/${SHOP.whatsappNumber}?text=${encodeURIComponent(message)}`
+}
+
 export function createOrderCode() {
   return 'JAY-' + Date.now().toString().slice(-8)
 }
